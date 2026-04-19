@@ -61,6 +61,14 @@ local_settings.py
 db.sqlite3
 db.sqlite3-journal
 
+# Local crawler/search state (generated)
+*.sqlite3
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
+index.sqlite3
+crawler_state.sqlite3
+
 # Flask stuff:
 instance/
 .webassets-cache

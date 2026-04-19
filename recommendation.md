@@ -1,0 +1,6 @@
+# Production Scaling Recommendations
+
+In production, the core architecture (bounded frontier → fetch workers → index writer(s) → concurrent search) scales best by separating concerns and swapping the single-file SQLite index for services built for concurrent ingestion and distributed query. The crawler layer can remain largely the same, but you’d typically move from thread-local SQLite writes to a dedicated indexing service that batches documents, enforces idempotency (URL normalization + dedup), and exposes health/back-pressure signals. At that point, SQLite WAL becomes a great local prototype, but operationally you’ll want observable ingestion pipelines, horizontal scaling, and schema evolution without file-level locking constraints.
+
+A practical path is: replace SQLite with **PostgreSQL** for durable page metadata (`relevant_url`, `origin_url`, `depth`, timestamps, crawl status) and use **Elasticsearch/OpenSearch** (or another search engine) for the inverted index and ranking. Use **Redis** (or a hosted queue like SQS/RabbitMQ/Kafka) for the frontier, enabling distributed workers with reliable retries, rate limiting, and per-host politeness. This also enables clean multi-node back-pressure: when indexing slows, the queue depth grows and workers can be throttled, rather than overproducing in memory.
+
